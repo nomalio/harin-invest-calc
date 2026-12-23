@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>주식 물타기·평단가·본전 수익률 계산기</title>
+<meta name="description" content="보유 주식 수량과 평균 단가, 추가 매수할 가격과 수량을 입력하면 새로운 평단가와 총 투자금, 본전 회복에 필요한 상승률(%)을 즉시 계산해 드립니다.">
+<meta name="robots" content="index,follow">
+<style>
+  :root { --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6; --line:#E5E7EB; --text:#111214; --quiet:#5F6672; --key:#111214; --on-key:#FFFFFF; --red:#D93838; --blue:#2563EB; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground:#101114; --card:#1B1D22; --fill:rgb(255 255 255 / .07); --line:rgb(255 255 255 / .10); --text:#F4F5F7; --quiet:#B6BAC4; --key:#F4F5F7; --on-key:#111214; --red:#F87171; --blue:#60A5FA; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif; font-variant-numeric:tabular-nums; word-break:keep-all; line-height:1.5; }
+  .wrap { max-width:920px; margin:0 auto; padding:18px 16px 48px; display:flex; flex-direction:column; gap:14px; }
+  .nav a { font-size:13px; color:var(--quiet); text-decoration:none; font-weight:600; }
+  h1 { margin:4px 0 0; font-size:21px; font-weight:800; letter-spacing:-0.02em; }
+  .grid { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:760px) { .grid { grid-template-columns:1fr 1fr; } .span-2 { grid-column:1 / -1; } }
+  .card { background:var(--card); border-radius:20px; padding:20px; }
+  .hero { background:radial-gradient(circle at 80% 20%, #1F2B44 0%, #151820 60%, #111317 100%); color:#fff; border-radius:20px; padding:22px; }
+  .hero-label { font-size:13px; color:rgb(255 255 255 / .75); }
+  .hero-val { font-size:36px; font-weight:800; line-height:1.15; margin-top:6px; letter-spacing:-0.025em; }
+  .hero-sub { font-size:14px; color:rgb(255 255 255 / .82); margin-top:6px; }
+  .hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+  .hero-stat { background:rgb(255 255 255 / .10); border-radius:12px; padding:10px 12px; }
+  .hero-stat .k { font-size:11px; color:rgb(255 255 255 / .70); }
+  .hero-stat .v { font-size:14px; font-weight:700; margin-top:3px; }
+  .field { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+  .field label { font-size:12px; color:var(--quiet); }
+  .input-wrap { display:flex; align-items:center; background:var(--fill); border-radius:12px; padding:0 12px; min-height:46px; }
+  .input-wrap:focus-within { box-shadow:0 0 0 2px var(--key); }
+  .input-wrap input { appearance:none; border:0; background:transparent; color:var(--text); font:inherit; font-size:16px; font-weight:600; width:100%; outline:none; padding:10px 0; }
+  .input-wrap .suf { font-size:13px; color:var(--quiet); margin-left:6px; white-space:nowrap; }
+  .ad-slot { background:var(--fill); border:1px dashed var(--line); border-radius:14px; padding:16px; text-align:center; font-size:12px; color:var(--quiet); }
+  .guide h2 { font-size:16px; margin:0 0 8px; }
+  .guide p { font-size:13.5px; color:var(--quiet); margin:0 0 8px; }
+  footer { text-align:center; font-size:12px; color:var(--quiet); }
+  footer a { color:inherit; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="nav"><a href="index.html">← 스마트 투자 계산기 홈</a></div>
+  <h1>📉 주식 물타기·평단가 계산기</h1>
+
+  <div class="grid">
+    <section class="hero span-2" aria-live="polite">
+      <div class="hero-label">추가 매수 후 예상 평균 단가</div>
+      <div class="hero-val" id="newAvg">-</div>
+      <div class="hero-sub" id="needUp">-</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="k">총 보유 수량</div><div class="v" id="totQty">-</div></div>
+        <div class="hero-stat"><div class="k">총 투자 금액</div><div class="v" id="totCost">-</div></div>
+        <div class="hero-stat"><div class="k">현재 평가손익</div><div class="v" id="curPl">-</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:15px;margin:0 0 12px">기존 보유 주식</h2>
+      <div class="field">
+        <label for="oldPrice">기존 평균 단가</label>
+        <div class="input-wrap"><input type="number" id="oldPrice" inputmode="decimal" step="100" value="200000"><span class="suf">원</span></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="oldQty">기존 보유 수량</label>
+        <div class="input-wrap"><input type="number" id="oldQty" inputmode="decimal" step="1" value="50"><span class="suf">주</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:15px;margin:0 0 12px">추가 매수 (물타기)</h2>
+      <div class="field">
+        <label for="addPrice">추가 매수 단가 (현재가 기준)</label>
+        <div class="input-wrap"><input type="number" id="addPrice" inputmode="decimal" step="100" value="170000"><span class="suf">원</span></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="addQty">추가 매수 수량</label>
+        <div class="input-wrap"><input type="number" id="addQty" inputmode="decimal" step="1" value="50"><span class="suf">주</span></div>
+      </div>
+    </section>
+
+    <div class="ad-slot span-2">광고 영역 (Google AdSense 승인 후 광고 코드 삽입)</div>
+
+    <article class="card guide span-2">
+      <h2>물타기 계산 시 꼭 체크할 점</h2>
+      <p>주가가 <strong>-50%</strong> 빠졌을 때 본전으로 돌아오려면 +50%가 아니라 <strong>+100%</strong>가 올라야 합니다. 평단가가 낮아지는 대신 총 투자 비중이 커지므로, 손절·분할 매수 기준을 먼저 정해 두는 것이 안전합니다. (위 계산은 거래 수수료 및 제세금 제외 기준입니다.)</p>
+    </article>
+  </div>
+  <footer><a href="privacy.html">개인정보처리방침</a> · © 2026 스마트 투자 계산기</footer>
+</main>
+<script>
+(() => {
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  function calc() {
+    const op = Math.max(0, parseFloat(oldPrice.value)||0);
+    const oq = Math.max(0, parseFloat(oldQty.value)||0);
+    const ap = Math.max(0, parseFloat(addPrice.value)||0);
+    const aq = Math.max(0, parseFloat(addQty.value)||0);
+    const tq = oq + aq;
+    const tc = op * oq + ap * aq;
+    const avg = tq > 0 ? tc / tq : 0;
+    const curVal = ap * tq;
+    const pl = curVal - tc;
+    const plPct = tc > 0 ? (pl / tc) * 100 : 0;
+    const needPct = ap > 0 ? ((avg - ap) / ap) * 100 : 0;
+    document.getElementById('newAvg').textContent = won(avg);
+    document.getElementById('needUp').textContent = avg > ap && ap > 0
+      ? `현재가(${won(ap)})에서 +${needPct.toFixed(2)}% 올라야 본전 도달`
+      : avg < ap && ap > 0 ? `현재가 기준 수익 구간 (+${Math.abs(plPct).toFixed(2)}%)` : '현재가와 평단가가 같습니다.';
+    document.getElementById('totQty').textContent = `${tq.toLocaleString('ko-KR')}주`;
+    document.getElementById('totCost').textContent = won(tc);
+    document.getElementById('curPl').textContent = `${pl >= 0 ? '+' : ''}${won(pl)} (${plPct >= 0 ? '+' : ''}${plPct.toFixed(1)}%)`;
+  }
+  ['oldPrice','oldQty','addPrice','addQty'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+  calc();
+})();
+</script>
+</body>
+</html>

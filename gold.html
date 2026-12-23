@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>금 1돈 계산기 · KRX 금시장 괴리율(김치프리미엄) 비교</title>
+<meta name="description" content="국제 금 시세와 원/달러 환율, KRX 금현물 가격을 입력해 금 1돈(3.75g) 환산가, KRX 김치프리미엄(괴리율), 부가세 10% 포함 금은방 실물 가격과 즉시 매도 차액을 한눈에 비교하는 무료 계산기입니다.">
+<meta name="keywords" content="금 1돈 계산기, KRX 금시장 괴리율, 금 김치프리미엄, 금시세 계산기, 순금 1돈 가격, 금 부가세 계산">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="금 1돈 계산기 · KRX 금시장 괴리율 비교">
+<meta property="og:description" content="국제 금 vs KRX 금현물 vs 금은방 살 때·팔 때 가격과 괴리율(%)을 바로 계산해 보세요.">
+<meta property="og:locale" content="ko_KR">
+
+<!-- Google AdSense 승인 후 아래 주석 해제 및 data-ad-client 입력
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "금 1돈·KRX 괴리율 계산기",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "description": "국제 금 시세, 환율, KRX 금현물 가격, 국내 금은방 살 때/팔 때 시세를 비교해 1돈(3.75g) 가격과 괴리율(%)을 계산하는 웹 도구입니다.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "KRX 금시장 괴리율(김치프리미엄)이란 무엇인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "국제 금 현물 가격을 원/달러 환율로 환산한 1g 기준 가격보다 국내 KRX 금시장의 1g 가격이 얼마나 높거나 낮은지를 백분율(%)로 나타낸 값입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "금은방에서 살 때와 KRX 금시장의 가격 차이는 왜 큰가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "KRX 금시장 계좌 내 거래는 부가가치세 10%와 매매차익 양도소득세가 면제됩니다. 반면 금은방 실물 구매는 부가세 10%와 제련·유통 공임이 더해져 살 때 가격이 높게 형성됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "금 1돈은 몇 그램(g)이고, 1트로이온스는 몇 돈인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "국내 순금 1돈은 정확히 3.75g이며, 국제 금 시세의 단위인 1트로이온스(oz)는 약 31.1034768g으로 약 8.294돈에 해당합니다."
+      }
+    }
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --line: #E5E7EB;
+    --text: #111214;
+    --quiet: #5F6672;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --red: #D93838;
+    --blue: #2563EB;
+    --green: #15803D;
+    --amber: #B45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --line: rgb(255 255 255 / .10);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #F87171;
+      --blue: #60A5FA;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #F5C542, #B8860B);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #1A1405;
+    flex: none;
+  }
+  h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .asof {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+    }
+    .span-2 { grid-column: 1 / -1; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    min-width: 0;
+  }
+  .hero {
+    background: radial-gradient(circle at 85% 20%, #3A3424 0%, #191B20 55%, #121418 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 22px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero-label { font-size: 13px; color: rgb(255 255 255 / .76); }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.ok { background: rgb(74 222 128 / .22); color: #BBF7D0; }
+  .badge.warn { background: rgb(251 191 36 / .24); color: #FDE68A; }
+  .badge.hot { background: rgb(248 113 113 / .24); color: #FECACA; }
+  .badge.disc { background: rgb(96 165 250 / .24); color: #BFDBFE; }
+  .hero-val {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin-top: 8px;
+  }
+  .hero-sub { font-size: 13px; color: rgb(255 255 255 / .78); margin-top: 8px; }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .hero-stat {
+    background: rgb(255 255 255 / .10);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .hero-stat .k { font-size: 11px; color: rgb(255 255 255 / .70); }
+  .hero-stat .v { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .unit-seg {
+    display: inline-flex;
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .unit-seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    min-height: 36px;
+    cursor: pointer;
+  }
+  .unit-seg button.active { background: var(--key); color: var(--on-key); }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { font-size: 12px; color: var(--quiet); }
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 0 12px;
+    min-height: 46px;
+  }
+  .input-wrap:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .input-wrap input {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    padding: 10px 0;
+  }
+  .input-wrap .suf { font-size: 13px; color: var(--quiet); margin-left: 6px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 13px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--key); color: var(--on-key); }
+  .conv-note { font-size: 12px; color: var(--quiet); margin-top: 10px; }
+  .cmp-list { display: flex; flex-direction: column; gap: 10px; }
+  .cmp-row {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cmp-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .cmp-name { font-size: 14px; font-weight: 700; }
+  .cmp-desc { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .cmp-right { text-align: right; flex: none; }
+  .cmp-price { font-size: 15px; font-weight: 700; }
+  .cmp-diff { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .cmp-diff.pos { color: var(--red); }
+  .cmp-diff.neg { color: var(--blue); }
+  .cmp-diff.neu { color: var(--quiet); }
+  .bar-track { height: 8px; border-radius: 999px; background: var(--card); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--key); transition: width 200ms ease-out; }
+  .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inputs-grid .full { grid-column: 1 / -1; }
+  .spread-box {
+    margin-top: 12px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .btn-soft {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .ad-slot {
+    background: var(--fill);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .guide h2 { font-size: 17px; margin: 0 0 10px; }
+  .guide h3 { font-size: 15px; margin: 16px 0 6px; }
+  .guide p { font-size: 14px; color: var(--quiet); margin: 0 0 8px; }
+  details {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 8px;
+  }
+  summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+  details p { margin: 8px 0 0; font-size: 13px; color: var(--quiet); }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--quiet);
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div style="font-size:13px;font-weight:600"><a href="index.html" style="color:var(--quiet);text-decoration:none">← 스마트 투자 계산기 홈</a></div>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">Au</div>
+      <div>
+        <h1>금 1돈·KRX 괴리율 계산기</h1>
+        <div class="asof" id="asofText">기본값: 2026-12-22 마감 기준 (시세 직접 수정 가능)</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="hero span-2" aria-live="polite">
+      <div class="hero-top">
+        <span class="hero-label">KRX 금시장 괴리율 (김치 프리미엄)</span>
+        <span class="badge ok" id="premBadge">적정</span>
+      </div>
+      <div class="hero-val" id="premValue">+0.80%</div>
+      <div class="hero-sub" id="premDesc">국제 현물 환산가보다 1g당 약 1,240원 높게 거래 중입니다.</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="k">국제 기준 1돈</div><div class="v" id="heroIntl">-</div></div>
+        <div class="hero-stat"><div class="k">KRX 1돈</div><div class="v" id="heroKrx">-</div></div>
+        <div class="hero-stat"><div class="k">금은방 살 때</div><div class="v" id="heroBuy">-</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title">
+        <span>수량 선택</span>
+        <div class="unit-seg" role="group" aria-label="단위 선택">
+          <button type="button" id="unitDon" class="active">돈 (3.75g)</button>
+          <button type="button" id="unitGram">g</button>
+        </div>
+      </h2>
+      <div class="input-wrap">
+        <input type="number" id="qtyInput" inputmode="decimal" min="0.01" step="any" value="1">
+        <span class="suf" id="qtyUnitLabel">돈</span>
+      </div>
+      <div class="chips" id="presetChips"></div>
+      <div class="conv-note" id="convNote"></div>
+
+      <h2 class="sec-title" style="margin-top:20px">구매·매도 방식별 비교</h2>
+      <div class="cmp-list" id="cmpList"></div>
+      <div class="spread-box">
+        <span>금은방 사자마자 팔면 차액</span>
+        <strong id="spreadVal">-</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title">
+        <span>시세 직접 입력</span>
+        <button type="button" class="btn-soft" id="resetBtn">기본값 복원</button>
+      </h2>
+      <div class="inputs-grid">
+        <div class="field">
+          <label for="intlInput">국제 금 가격 (USD/oz)</label>
+          <div class="input-wrap">
+            <input type="number" id="intlInput" inputmode="decimal" step="0.1">
+            <span class="suf">$</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fxInput">원/달러 환율</label>
+          <div class="input-wrap">
+            <input type="number" id="fxInput" inputmode="decimal" step="0.1">
+            <span class="suf">원</span>
+          </div>
+        </div>
+        <div class="field full">
+          <label for="krxInput">KRX 금현물 99.99% (1g)</label>
+          <div class="input-wrap">
+            <input type="number" id="krxInput" inputmode="numeric" step="10">
+            <span class="suf">원/g</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="buyInput">순금 1돈 살 때 (부가세 포함)</label>
+          <div class="input-wrap">
+            <input type="number" id="buyInput" inputmode="numeric" step="1000">
+            <span class="suf">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sellInput">순금 1돈 팔 때 (매입가)</label>
+          <div class="input-wrap">
+            <input type="number" id="sellInput" inputmode="numeric" step="1000">
+            <span class="suf">원</span>
+          </div>
+        </div>
+        <div class="field full">
+          <label for="feeInput">KRX 증권사 매매 수수료</label>
+          <div class="input-wrap">
+            <input type="number" id="feeInput" inputmode="decimal" step="0.01" min="0" max="5">
+            <span class="suf">%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 광고 슬롯 자리 (애드센스 승인 후 실제 ins 태그로 교체) -->
+    <div class="ad-slot span-2" aria-label="광고 영역">
+      광고 영역 (Google AdSense 승인 후 반응형 광고 코드를 이곳에 삽입)
+    </div>
+
+    <!-- 검색 유입(SEO) 및 애드센스 심사용 설명 섹션 -->
+    <article class="card guide span-2">
+      <h2>금 1돈 가격과 KRX 괴리율, 어떻게 계산할까요?</h2>
+      <p>국제 금 시세는 <strong>트로이온스(1oz = 31.1034768g)</strong> 단위와 미국 달러(USD)로 표시됩니다. 여기에 현재 원/달러 환율을 곱한 뒤 31.1034768로 나누면 국제 금 1g 원화 환산가가 나오고, <strong>3.75g(1돈)</strong>을 곱하면 순금 1돈의 기준 가격이 됩니다.</p>
+
+      <h3>KRX 금시장 괴리율(김치 프리미엄) 체크 포인트</h3>
+      <p>보통 <strong>0% ~ +2%</strong> 사이는 적정 범위로 봅니다. 국내 투자 수요가 갑자기 몰려 괴리율이 <strong>+5% 이상</strong>으로 벌어지면, 국제 금값이 오르더라도 국내 프리미엄이 꺼지면서 수익이 줄어들 수 있어 매수 전 꼭 확인하는 것이 좋습니다.</p>
+
+      <h3>자주 묻는 질문 (FAQ)</h3>
+      <details>
+        <summary>KRX 금시장 괴리율(김치프리미엄)이란 무엇인가요?</summary>
+        <p>국제 금 현물 가격을 원/달러 환율로 환산한 1g 기준가보다 국내 KRX 금시장의 1g 가격이 얼마나 높거나 낮은지를 백분율(%)로 나타낸 값입니다.</p>
+      </details>
+      <details>
+        <summary>금은방에서 살 때와 KRX 금시장의 가격 차이는 왜 큰가요?</summary>
+        <p>KRX 금시장 계좌 내 거래는 부가가치세 10%와 매매차익 양도소득세가 면제됩니다. 반면 금은방 실물 구매는 부가세 10%와 제련·유통 공임이 더해져 살 때 가격이 높게 형성됩니다.</p>
+      </details>
+      <details>
+        <summary>KRX 금을 실물 골드바로 인출하면 세금이 붙나요?</summary>
+        <p>네. 계좌에서 사고팔 때는 부가세가 없지만 실물 인출 시에는 부가가치세 10%와 개당 인출 수수료가 별도로 부과됩니다.</p>
+      </details>
+    </article>
+  </div>
+
+  <footer>
+    본 계산기는 참고용 정보 제공 목적이며 실제 거래 가격은 거래소·매장·시점에 따라 달라질 수 있습니다.<br>
+    <a href="privacy.html" style="color:inherit">개인정보처리방침</a> · © 2026 스마트 투자 계산기
+  </footer>
+</main>
+
+<script>
+(() => {
+  const OZ_TO_G = 31.1034768;
+  const DON_TO_G = 3.75;
+  const DEFAULTS = { intl: '3615.8', fx: '1339.3', krx: '155900', buy: '681000', sell: '603000', fee: '0.25', unit: 'don', qty: '1' };
+
+  const els = {
+    intl: document.getElementById('intlInput'),
+    fx: document.getElementById('fxInput'),
+    krx: document.getElementById('krxInput'),
+    buy: document.getElementById('buyInput'),
+    sell: document.getElementById('sellInput'),
+    fee: document.getElementById('feeInput'),
+    qty: document.getElementById('qtyInput'),
+    unitDon: document.getElementById('unitDon'),
+    unitGram: document.getElementById('unitGram'),
+    qtyUnitLabel: document.getElementById('qtyUnitLabel'),
+    presetChips: document.getElementById('presetChips'),
+    convNote: document.getElementById('convNote'),
+    premBadge: document.getElementById('premBadge'),
+    premValue: document.getElementById('premValue'),
+    premDesc: document.getElementById('premDesc'),
+    heroIntl: document.getElementById('heroIntl'),
+    heroKrx: document.getElementById('heroKrx'),
+    heroBuy: document.getElementById('heroBuy'),
+    cmpList: document.getElementById('cmpList'),
+    spreadVal: document.getElementById('spreadVal'),
+    resetBtn: document.getElementById('resetBtn')
+  };
+
+  function getSaved(k) {
+    try { const v = localStorage.getItem('gold_web_' + k); return v !== null ? v : DEFAULTS[k]; } catch { return DEFAULTS[k]; }
+  }
+  function save(k, v) {
+    try { localStorage.setItem('gold_web_' + k, String(v)); } catch {}
+  }
+
+  let unit = getSaved('unit') === 'gram' ? 'gram' : 'don';
+  ['intl', 'fx', 'krx', 'buy', 'sell', 'fee', 'qty'].forEach(k => els[k].value = getSaved(k));
+
+  const won = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+  const signedPct = (n) => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+
+  function renderPresets() {
+    const presets = unit === 'don'
+      ? [{ label: '1돈', v: '1' }, { label: '3돈', v: '3' }, { label: '5돈', v: '5' }, { label: '10돈(1냥)', v: '10' }]
+      : [{ label: '1g', v: '1' }, { label: '3.75g', v: '3.75' }, { label: '10g', v: '10' }, { label: '100g', v: '100' }];
+    els.presetChips.innerHTML = '';
+    presets.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (parseFloat(els.qty.value) === parseFloat(p.v) ? ' active' : '');
+      b.textContent = p.label;
+      b.addEventListener('click', () => { els.qty.value = p.v; save('qty', p.v); renderPresets(); calc(); });
+      els.presetChips.appendChild(b);
+    });
+  }
+
+  function setUnit(next) {
+    if (unit === next) return;
+    const cur = Math.max(0.01, parseFloat(els.qty.value) || 1);
+    els.qty.value = String(Math.round((next === 'gram' ? cur * DON_TO_G : cur / DON_TO_G) * 100) / 100);
+    unit = next;
+    save('unit', unit); save('qty', els.qty.value);
+    els.unitDon.classList.toggle('active', unit === 'don');
+    els.unitGram.classList.toggle('active', unit === 'gram');
+    els.qtyUnitLabel.textContent = unit === 'don' ? '돈' : 'g';
+    renderPresets(); calc();
+  }
+
+  function calc() {
+    const intlUsd = Math.max(0, parseFloat(els.intl.value) || 0);
+    const fx = Math.max(0, parseFloat(els.fx.value) || 0);
+    const krxG = Math.max(0, parseFloat(els.krx.value) || 0);
+    const buyDon = Math.max(0, parseFloat(els.buy.value) || 0);
+    const sellDon = Math.max(0, parseFloat(els.sell.value) || 0);
+    const feePct = Math.max(0, parseFloat(els.fee.value) || 0);
+    const qty = Math.max(0.01, parseFloat(els.qty.value) || 1);
+
+    const grams = unit === 'don' ? qty * DON_TO_G : qty;
+    const dons = grams / DON_TO_G;
+    const oz = grams / OZ_TO_G;
+
+    els.convNote.textContent = unit === 'don'
+      ? `${qty}돈 = ${grams.toFixed(2)}g (${oz.toFixed(4)} 트로이온스)`
+      : `${qty}g = ${dons.toFixed(2)}돈 (${oz.toFixed(4)} 트로이온스)`;
+
+    const intlPerG = (intlUsd * fx) / OZ_TO_G;
+    const premPct = intlPerG > 0 ? ((krxG - intlPerG) / intlPerG) * 100 : 0;
+    const gapPerG = krxG - intlPerG;
+
+    els.premValue.textContent = signedPct(premPct);
+    let badgeText = '적정', badgeClass = 'ok';
+    if (premPct < -0.5) { badgeText = '역프리미엄'; badgeClass = 'disc'; }
+    else if (premPct >= 5) { badgeText = '과열 주의'; badgeClass = 'hot'; }
+    else if (premPct >= 2) { badgeText = '약간 높음'; badgeClass = 'warn'; }
+    els.premBadge.textContent = badgeText;
+    els.premBadge.className = 'badge ' + badgeClass;
+    els.premDesc.textContent = gapPerG >= 0
+      ? `국제 현물 환산가보다 1g당 약 ${Math.round(gapPerG).toLocaleString('ko-KR')}원 높게 거래 중입니다.`
+      : `국제 현물 환산가보다 1g당 약 ${Math.abs(Math.round(gapPerG)).toLocaleString('ko-KR')}원 낮게 거래 중입니다.`;
+
+    els.heroIntl.textContent = won(intlPerG * DON_TO_G);
+    els.heroKrx.textContent = won(krxG * DON_TO_G);
+    els.heroBuy.textContent = won(buyDon);
+
+    const totalIntl = intlPerG * grams;
+    const totalKrx = krxG * grams * (1 + feePct / 100);
+    const totalKrxWithdraw = krxG * grams * 1.1;
+    const totalBuy = buyDon * dons;
+    const totalSell = sellDon * dons;
+    const maxTotal = Math.max(totalIntl, totalKrx, totalKrxWithdraw, totalBuy, totalSell, 1);
+
+    const rows = [
+      { name: '국제 현물 환산 (기준)', desc: '세금·수수료 제외 원화 환산가', val: totalIntl, pct: 0, neu: true },
+      { name: 'KRX 금시장 (계좌 보유)', desc: `부가세 0% · 수수료 ${feePct.toFixed(2)}% 반영`, val: totalKrx, pct: totalIntl > 0 ? ((totalKrx - totalIntl) / totalIntl) * 100 : 0 },
+      { name: 'KRX 실물 인출 (참고)', desc: '부가세 10% 포함 (인출 수수료 별도)', val: totalKrxWithdraw, pct: totalIntl > 0 ? ((totalKrxWithdraw - totalIntl) / totalIntl) * 100 : 0 },
+      { name: '금은방 순금 살 때', desc: '한국금거래소 고시 · 부가세 10% 포함', val: totalBuy, pct: totalIntl > 0 ? ((totalBuy - totalIntl) / totalIntl) * 100 : 0 },
+      { name: '금은방 순금 팔 때', desc: '즉시 매도 시 예상 수령액', val: totalSell, pct: totalIntl > 0 ? ((totalSell - totalIntl) / totalIntl) * 100 : 0 }
+    ];
+
+    els.cmpList.innerHTML = '';
+    rows.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'cmp-row';
+      const pctCls = r.neu ? 'neu' : (r.pct > 0 ? 'pos' : 'neg');
+      const pctTxt = r.neu ? '기준가' : `국제 대비 ${signedPct(r.pct)}`;
+      div.innerHTML = `
+        <div class="cmp-top">
+          <div><div class="cmp-name">${r.name}</div><div class="cmp-desc">${r.desc}</div></div>
+          <div class="cmp-right"><div class="cmp-price">${won(r.val)}</div><div class="cmp-diff ${pctCls}">${pctTxt}</div></div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4, Math.min(100, (r.val / maxTotal) * 100)).toFixed(1)}%"></div></div>
+      `;
+      els.cmpList.appendChild(div);
+    });
+
+    const spread = Math.max(0, totalBuy - totalSell);
+    els.spreadVal.textContent = `-${won(spread)} (${(totalBuy > 0 ? (spread / totalBuy) * 100 : 0).toFixed(1)}%)`;
+  }
+
+  ['intl', 'fx', 'krx', 'buy', 'sell', 'fee', 'qty'].forEach(k => {
+    els[k].addEventListener('input', () => { save(k, els[k].value); if (k === 'qty') renderPresets(); calc(); });
+  });
+  els.unitDon.addEventListener('click', () => setUnit('don'));
+  els.unitGram.addEventListener('click', () => setUnit('gram'));
+  els.resetBtn.addEventListener('click', () => {
+    Object.keys(DEFAULTS).forEach(k => save(k, DEFAULTS[k]));
+    unit = DEFAULTS.unit;
+    ['intl', 'fx', 'krx', 'buy', 'sell', 'fee', 'qty'].forEach(k => els[k].value = DEFAULTS[k]);
+    els.unitDon.classList.add('active'); els.unitGram.classList.remove('active');
+    els.qtyUnitLabel.textContent = '돈';
+    renderPresets(); calc();
+  });
+
+  els.unitDon.classList.toggle('active', unit === 'don');
+  els.unitGram.classList.toggle('active', unit === 'gram');
+  els.qtyUnitLabel.textContent = unit === 'don' ? '돈' : 'g';
+  renderPresets(); calc();
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nomalio.github.io/invest-calc/sitemap.xml
+Sitemap: https://nomalio.github.io/harin-invest-calc/sitemap.xml
